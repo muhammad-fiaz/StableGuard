@@ -12,10 +12,6 @@ import piexif
 import piexif.helper
 import gradio as gr
 
-import helpers.date_helper
-import helpers.file_helper
-import helpers.string_helper
-
 try:
     import pillow_avif
     import pillow_heif
@@ -27,7 +23,6 @@ accelerator = Accelerator()
 
 # Initialize watermark decoder
 decoder = WatermarkDecoder("bytes", 32)
-
 
 def load_models():
     """Loads CLIP and ViT models for image feature extraction."""
@@ -54,7 +49,6 @@ def load_models():
         print(f"❌ Error loading models: {e}")
         exit(1)
 
-
 def load_image(image_path):
     """Opens an image and ensures it's in a supported format."""
     try:
@@ -64,12 +58,10 @@ def load_image(image_path):
         print(f"❌ Error loading image: {e}")
         return None
 
-
 def estimate_noise(image):
     """Estimates image noise using pixel standard deviation."""
     gray_image = np.array(image.convert("L"))
     return np.std(gray_image)
-
 
 def analyze_texture(image):
     """Analyzes texture complexity using edge detection."""
@@ -77,14 +69,12 @@ def analyze_texture(image):
     edges = cv2.Canny(gray_image, 50, 150)
     return np.sum(edges) / edges.size
 
-
 def detect_repeating_patterns(image):
     """Detects unnatural repeating patterns using Fourier Transform."""
     img_np = np.array(image.convert("L"))
     fft = np.fft.fft2(img_np)
     magnitude_spectrum = np.log1p(np.abs(np.fft.fftshift(fft)))
     return np.mean(magnitude_spectrum)
-
 
 def analyze_metadata(image_path):
     """Analyzes image metadata for AI generation clues."""
@@ -103,7 +93,6 @@ def analyze_metadata(image_path):
         print(f"❌ Error analyzing metadata: {e}")
         return "Metadata analysis failed"
 
-
 def analyze_color_distribution(image):
     """Analyzes color distribution for unnatural patterns."""
     np_image = np.array(image)
@@ -111,7 +100,6 @@ def analyze_color_distribution(image):
     hist_g, _ = np.histogram(np_image[:, :, 1], bins=256, range=(0, 256))
     hist_b, _ = np.histogram(np_image[:, :, 2], bins=256, range=(0, 256))
     return np.std(hist_r) + np.std(hist_g) + np.std(hist_b)
-
 
 def detect_watermark(image):
     """Detects the presence of invisible watermarks."""
@@ -128,7 +116,6 @@ def detect_watermark(image):
     except Exception as e:
         print(f"❌ Error detecting watermark: {e}")
         return "No watermark detected"
-
 
 def classify_image(
     image, image_path, clip_model, clip_processor, vit_model, vit_processor
@@ -189,7 +176,6 @@ def classify_image(
         print(f"❌ Error classifying image: {e}")
         return "Error in classification"
 
-
 def process_image(image_path, clip_model, clip_processor, vit_model, vit_processor):
     """Loads and classifies an image."""
     image = load_image(image_path)
@@ -197,7 +183,6 @@ def process_image(image_path, clip_model, clip_processor, vit_model, vit_process
         classify_image(
             image, image_path, clip_model, clip_processor, vit_model, vit_processor
         )
-
 
 def process_video(video_path, clip_model, clip_processor, vit_model, vit_processor):
     """Analyzes video frames to determine if content is AI-generated."""
@@ -228,7 +213,6 @@ def process_video(video_path, clip_model, clip_processor, vit_model, vit_process
     except Exception as e:
         print(f"❌ Error processing video: {e}")
 
-
 def classify_uploaded_image(
     uploaded_image, clip_model, clip_processor, vit_model, vit_processor
 ):
@@ -236,7 +220,6 @@ def classify_uploaded_image(
     return classify_image(
         image, uploaded_image, clip_model, clip_processor, vit_model, vit_processor
     )
-
 
 def detect():
     parser = argparse.ArgumentParser()
@@ -264,7 +247,6 @@ def detect():
         process_video(args.video, clip_model, clip_processor, vit_model, vit_processor)
     else:
         print("❌ No input provided! Use --image, --video, or --gui.")
-
 
 if __name__ == "__main__":
     detect()
